@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBQ party 🎉</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --card-bg: #ffffff;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 { margin: 0 0 8px 0; font-size: 1.8rem; }
+        .subtitle { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 { font-size: 1.2rem; margin-top: 0; margin-bottom: 16px; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .checkbox-item input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+        .guest-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+        .guest-item { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+        .guest-name { font-weight: 600; margin-bottom: 4px; }
+        .tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+
+        .loader {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Party Hub 🎉</h1>
+        <p class="subtitle">BBQ party at Xenia's on August 14th, 4 PM - Dean Rusk Park, 350 Peeples St SW, Atlanta, GA 30310</p>
+    </header>
+
+    <!-- Форма регистрации -->
+    <div class="card">
+        <h2>📝 I will come!</h2>
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="guestName">Your name</label>
+                <input type="text" id="guestName" placeholder="e.g. Peter" required>
+            </div>
+
+            <div class="form-group">
+                <label>Can you bring something?</label>
+                <div class="checkbox-group" id="itemsContainer">
+                    <div class="loader">Loading...</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="customItem">Your variant</label>
+                <input type="text" id="customItem" placeholder="e.g. peaches">
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn">Register</button>
+        </form>
+    </div>
+
+    <!-- Список участников -->
+    <div class="card">
+        <h2>👥 Who's registered so far (<span id="guestCount">0</span>)</h2>
+        <ul class="guest-list" id="guestList">
+            <li class="loader">Загрузка гостей...</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // ⚠️ ВСТАВЬТЕ СЮДА ВАШУ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4ZY7_X5npLGzXbgHHLGw9HMIiXssEBhVEnR_y12mR9OqzXfX6-Aw_oHp_s6mzy2i9/exec";
+
+    let availableItems = [];
+    let guests = [];
+
+    // Загрузка данных из Таблицы
+    async function fetchData() {
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+            
+            availableItems = data.products || [];
+            guests = data.guests || [];
+
+            renderItems();
+            renderGuests();
+        } catch (error) {
+            console.error("Ошибка загрузки:", error);
+            document.getElementById('itemsContainer').innerHTML = 'The list cannot be loaded.';
+        }
+    }
+
+    // Отображение чекбоксов
+    function renderItems() {
+        const container = document.getElementById('itemsContainer');
+        container.innerHTML = '';
+
+        if (availableItems.length === 0) {
+            container.innerHTML = '<span style="color:var(--text-muted)">Список продуктов пока пуст.</span>';
+            return;
+        }
+
+        availableItems.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'checkbox-item';
+            div.innerHTML = `
+                <input type="checkbox" id="item_${index}" value="${item}">
+                <label for="item_${index}" style="margin:0; font-weight:normal; cursor:pointer;">${item}</label>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Отображение списка гостей
+    function renderGuests() {
+        const guestList = document.getElementById('guestList');
+        const guestCount = document.getElementById('guestCount');
+
+        guestCount.textContent = guests.length;
+        guestList.innerHTML = '';
+
+        if (guests.length === 0) {
+            guestList.innerHTML = '<li class="loader">Be the first!</li>';
+            return;
+        }
+
+        guests.forEach(guest => {
+            const li = document.createElement('li');
+            li.className = 'guest-item';
+
+            const itemsMarkup = guest.items.length > 0 
+                ? guest.items.map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('') 
+                : '<span style="color: var(--text-muted); font-size:0.85rem;">Принесет хорошее настроение</span>';
+
+            li.innerHTML = `
+                <div class="guest-name">${escapeHtml(guest.name)}</div>
+                <div>${itemsMarkup}</div>
+            `;
+            guestList.appendChild(li);
+        });
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+        });
+    }
+
+    // Отправка формы в Google Таблицу
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('submitBtn');
+        const nameInput = document.getElementById('guestName');
+        const customInput = document.getElementById('customItem');
+
+        const name = nameInput.value.trim();
+        const customItem = customInput.value.trim();
+
+        const selectedItems = [];
+        document.querySelectorAll('#itemsContainer input[type="checkbox"]:checked').forEach(cb => {
+            selectedItems.push(cb.value);
+        });
+
+        if (customItem) {
+            selectedItems.push(customItem);
+        }
+
+        if (!name) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Сохранение...';
+
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Для обхода CORS ограничений Google Apps Script
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: name,
+                    items: selectedItems,
+                    customItem: customItem
+                })
+            });
+
+            // Очищаем форму
+            nameInput.value = '';
+            customInput.value = '';
+            document.querySelectorAll('#itemsContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+
+            // Ждем секунду и обновляем список
+            setTimeout(() => {
+                fetchData();
+                btn.disabled = false;
+                btn.textContent = 'Register';
+            }, 1200);
+
+        } catch (error) {
+            alert('Saving error.');
+            btn.disabled = false;
+            btn.textContent = 'Register';
+        }
+    });
+
+    // Старт работы
+    fetchData();
+</script>
+
+</body>
+</html>
