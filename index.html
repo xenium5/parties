@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,7 +36,7 @@
         }
 
         h1 { margin: 0 0 8px 0; font-size: 1.8rem; }
-        .subtitle { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+        .subtitle { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
 
         .card {
             background: var(--card-bg);
@@ -114,6 +114,16 @@
             color: var(--text-muted);
             padding: 10px 0;
         }
+
+        .notice {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px dashed var(--border);
+        }
     </style>
 </head>
 <body>
@@ -121,10 +131,10 @@
 <div class="container">
     <header>
         <h1>Party Hub 🎉</h1>
-        <p class="subtitle">BBQ party at Xenia's on August 14th, 4 PM - Dean Rusk Park, 350 Peeples St SW, Atlanta, GA 30310</p>
+        <p class="subtitle">BBQ party at Xenia's on August 14th, 4 PM<br>Dean Rusk Park, 350 Peeples St SW, Atlanta, GA 30310</p>
     </header>
 
-    <!-- Форма регистрации -->
+    <!-- Registration Form -->
     <div class="card">
         <h2>📝 I will come!</h2>
         <form id="registrationForm">
@@ -134,14 +144,14 @@
             </div>
 
             <div class="form-group">
-                <label>Can you bring something?</label>
+                <label>Can you bring something from the list?</label>
                 <div class="checkbox-group" id="itemsContainer">
                     <div class="loader">Loading...</div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="customItem">Your variant</label>
+                <label for="customItem">Your variant (optional)</label>
                 <input type="text" id="customItem" placeholder="e.g. peaches">
             </div>
 
@@ -149,7 +159,7 @@
         </form>
     </div>
 
-    <!-- Список участников -->
+    <!-- Participants List -->
     <div class="card">
         <h2>👥 Who's registered so far (<span id="guestCount">0</span>)</h2>
         <ul class="guest-list" id="guestList">
@@ -159,13 +169,12 @@
 </div>
 
 <script>
-    // ⚠️ ВСТАВЬТЕ СЮДА ВАШУ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4ZY7_X5npLGzXbgHHLGw9HMIiXssEBhVEnR_y12mR9OqzXfX6-Aw_oHp_s6mzy2i9/exec";
 
     let availableItems = [];
     let guests = [];
 
-    // Загрузка данных из Таблицы
+    // Fetch data from Google Sheet
     async function fetchData() {
         try {
             const response = await fetch(SCRIPT_URL);
@@ -182,28 +191,39 @@
         }
     }
 
-    // Отображение чекбоксов
+    // Render checkboxes (filtering out already taken items)
     function renderItems() {
         const container = document.getElementById('itemsContainer');
         container.innerHTML = '';
 
-        if (availableItems.length === 0) {
-            container.innerHTML = '<span style="color:var(--text-muted)">Groceries list is empty yet.</span>';
+        // Collect all items that have already been chosen by registered guests
+        const takenItems = new Set();
+        guests.forEach(guest => {
+            guest.items.forEach(item => {
+                takenItems.add(item.trim().toLowerCase());
+            });
+        });
+
+        // Filter master list to show only remaining unchosen items
+        const remainingItems = availableItems.filter(item => !takenItems.has(item.trim().toLowerCase()));
+
+        if (remainingItems.length === 0) {
+            container.innerHTML = '<div class="notice">We are settled (see in the guest list) but you can add something on your taste</div>';
             return;
         }
 
-        availableItems.forEach((item, index) => {
+        remainingItems.forEach((item, index) => {
             const div = document.createElement('div');
             div.className = 'checkbox-item';
             div.innerHTML = `
-                <input type="checkbox" id="item_${index}" value="${item}">
-                <label for="item_${index}" style="margin:0; font-weight:normal; cursor:pointer;">${item}</label>
+                <input type="checkbox" id="item_${index}" value="${escapeHtml(item)}">
+                <label for="item_${index}" style="margin:0; font-weight:normal; cursor:pointer;">${escapeHtml(item)}</label>
             `;
             container.appendChild(div);
         });
     }
 
-    // Отображение списка гостей
+    // Render guests list
     function renderGuests() {
         const guestList = document.getElementById('guestList');
         const guestCount = document.getElementById('guestCount');
@@ -238,7 +258,7 @@
         });
     }
 
-    // Отправка формы в Google Таблицу
+    // Submit form data to Google Sheet
     document.getElementById('registrationForm').addEventListener('submit', async function(e) {
         e.preventDefault();
 
@@ -266,7 +286,7 @@
         try {
             await fetch(SCRIPT_URL, {
                 method: 'POST',
-                mode: 'no-cors', // Для обхода CORS ограничений Google Apps Script
+                mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: name,
@@ -275,12 +295,12 @@
                 })
             });
 
-            // Очищаем форму
+            // Reset form fields
             nameInput.value = '';
             customInput.value = '';
             document.querySelectorAll('#itemsContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
 
-            // Ждем секунду и обновляем список
+            // Wait briefly and refresh data view
             setTimeout(() => {
                 fetchData();
                 btn.disabled = false;
@@ -294,7 +314,7 @@
         }
     });
 
-    // Старт работы
+    // Initial load call
     fetchData();
 </script>
 
