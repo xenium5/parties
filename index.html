@@ -153,7 +153,7 @@
     <div class="card">
         <h2>👥 Who's registered so far (<span id="guestCount">0</span>)</h2>
         <ul class="guest-list" id="guestList">
-            <li class="loader">Загрузка гостей...</li>
+            <li class="loader">List of guests is loading...</li>
         </ul>
     </div>
 </div>
@@ -177,7 +177,7 @@
             renderItems();
             renderGuests();
         } catch (error) {
-            console.error("Ошибка загрузки:", error);
+            console.error("Loading error:", error);
             document.getElementById('itemsContainer').innerHTML = 'The list cannot be loaded.';
         }
     }
@@ -188,7 +188,7 @@
         container.innerHTML = '';
 
         if (availableItems.length === 0) {
-            container.innerHTML = '<span style="color:var(--text-muted)">Список продуктов пока пуст.</span>';
+            container.innerHTML = '<span style="color:var(--text-muted)">Groceries list is empty yet.</span>';
             return;
         }
 
@@ -222,7 +222,7 @@
 
             const itemsMarkup = guest.items.length > 0 
                 ? guest.items.map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('') 
-                : '<span style="color: var(--text-muted); font-size:0.85rem;">Принесет хорошее настроение</span>';
+                : '<span style="color: var(--text-muted); font-size:0.85rem;">Good mood!</span>';
 
             li.innerHTML = `
                 <div class="guest-name">${escapeHtml(guest.name)}</div>
@@ -261,7 +261,7 @@
         if (!name) return;
 
         btn.disabled = true;
-        btn.textContent = 'Сохранение...';
+        btn.textContent = 'Saving...';
 
         try {
             await fetch(SCRIPT_URL, {
