@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BBQ party 🎉</title>
+    <title>Friendsgiving at Xenia's 🎉</title>
     <style>
         :root {
             --bg: #f4f6fb;
@@ -36,7 +36,18 @@
         }
 
         h1 { margin: 0 0 8px 0; font-size: 1.8rem; }
-        .subtitle { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
+        .subtitle { margin: 0 0 12px 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
+        
+        .intro-banner {
+            background: #eef2ff;
+            color: #3730a3;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.4;
+            border: 1px solid #c7d2fe;
+        }
 
         .card {
             background: var(--card-bg);
@@ -131,7 +142,10 @@
 <div class="container">
     <header>
         <h1>Party Hub 🎉</h1>
-        <p class="subtitle">BBQ party at Xenia's on August 14th, 4 PM<br>Dean Rusk Park, 350 Peeples St SW, Atlanta, GA 30310</p>
+        <p class="subtitle">Friendsgiving on Thursday, November 26, 2026, at 6:00 PM<br>965 Sells Ave SW, Atlanta, GA 30310</p>
+        <div class="intro-banner">
+            Let's gather healthy food from cuisines around the world! Fewer sweets, more savory food. 🥗🍲
+        </div>
     </header>
 
     <!-- Registration Form -->
@@ -151,8 +165,8 @@
             </div>
 
             <div class="form-group">
-                <label for="customItem">Your variant (optional)</label>
-                <input type="text" id="customItem" placeholder="e.g. grilled meat">
+                <label for="customItem">Your variant (specify which savory food or dessert)</label>
+                <input type="text" id="customItem" placeholder="e.g. grilled veggies, hummus, or apple pie">
             </div>
 
             <button type="submit" id="submitBtn" class="btn">Register</button>
@@ -170,6 +184,9 @@
 
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4ZY7_X5npLGzXbgHHLGw9HMIiXssEBhVEnR_y12mR9OqzXfX6-Aw_oHp_s6mzy2i9/exec";
+
+    // Items that should never disappear even if multiple guests select them
+    const UNLIMITED_ITEMS = ["savory food", "desserts"];
 
     let availableItems = [];
     let guests = [];
@@ -191,7 +208,7 @@
         }
     }
 
-    // Render checkboxes (filtering out already taken items)
+    // Render checkboxes (keeping unlimited categories always visible)
     function renderItems() {
         const container = document.getElementById('itemsContainer');
         container.innerHTML = '';
@@ -204,8 +221,11 @@
             });
         });
 
-        // Filter master list to show only remaining unchosen items
-        const remainingItems = availableItems.filter(item => !takenItems.has(item.trim().toLowerCase()));
+        // Filter master list: keep item if it's unlimited OR hasn't been taken yet
+        const remainingItems = availableItems.filter(item => {
+            const normalized = item.trim().toLowerCase();
+            return UNLIMITED_ITEMS.includes(normalized) || !takenItems.has(normalized);
+        });
 
         if (remainingItems.length === 0) {
             container.innerHTML = '<div class="notice">We are settled (see in the guest list) but you can add something on your taste</div>';
