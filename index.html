@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Friendsgiving at Xenia's 🎉</title>
+    <title>New Year's Eve at Xenia's 🎉</title>
     <style>
         :root {
             --bg: #f4f6fb;
@@ -141,10 +141,10 @@
 
 <div class="container">
     <header>
-        <h1>Party Hub 🎉</h1>
-        <p class="subtitle">Friendsgiving on Thursday, November 26, 2026, at 6:00 PM<br>965 Sells Ave SW, Atlanta, GA 30310</p>
+        <h1>New Year's Eve Party 🥂</h1>
+        <p class="subtitle">Thursday, December 31, 2026, from 10:00 PM<br>965 Sells Ave SW, Atlanta, GA 30310</p>
         <div class="intro-banner">
-            Let's gather healthy food from cuisines around the world! Fewer sweets, more savory food. 🥗🍲
+            Let's ring in the New Year together! Bring your favorite board games to play! 🎲✨
         </div>
     </header>
 
@@ -165,8 +165,8 @@
             </div>
 
             <div class="form-group">
-                <label for="customItem">Your variant (specify which savory food or dessert)</label>
-                <input type="text" id="customItem" placeholder="e.g. grilled veggies, hummus, or apple pie">
+                <label for="customItem">Which board games and treats will you bring?</label>
+                <input type="text" id="customItem" placeholder="e.g. Codenames, Uno, Catan, and snacks/drinks">
             </div>
 
             <button type="submit" id="submitBtn" class="btn">Register</button>
@@ -186,7 +186,7 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4ZY7_X5npLGzXbgHHLGw9HMIiXssEBhVEnR_y12mR9OqzXfX6-Aw_oHp_s6mzy2i9/exec";
 
     // Items that should never disappear even if multiple guests select them
-    const UNLIMITED_ITEMS = ["savory food", "desserts"];
+    const UNLIMITED_ITEMS = ["board games", "savory food", "desserts"];
 
     let availableItems = [];
     let guests = [];
